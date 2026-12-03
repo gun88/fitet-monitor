@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fitet-monitor\n"
-"POT-Creation-Date: 2026-11-17 18:00:40+00:00\n"
+"POT-Creation-Date: 2026-12-03 09:33:35+00:00\n"
 "PO-Revision-Date: 2022-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -323,25 +323,25 @@ msgstr "La Società selezionata già esiste"
 msgid "Invalid club code"
 msgstr "Codice Società non valido"
 
-#: src/admin/pages/summary/class-fitet-monitor-summary-page.php:28
+#: src/admin/pages/summary/class-fitet-monitor-summary-page.php:32
 msgid "Add Club"
 msgstr "Aggiungi Società"
 
-#: src/admin/pages/summary/class-fitet-monitor-summary-page.php:53
+#: src/admin/pages/summary/class-fitet-monitor-summary-page.php:65
 msgid "Delete operation completed"
 msgstr "Rimozione completata"
 
-#: src/admin/pages/summary/class-fitet-monitor-summary-page.php:56
+#: src/admin/pages/summary/class-fitet-monitor-summary-page.php:68
 msgid "Club added successfully"
 msgstr "Società aggiunta correttamente"
 
-#: src/admin/pages/summary/class-fitet-monitor-summary-page.php:59
+#: src/admin/pages/summary/class-fitet-monitor-summary-page.php:71
 msgid "Club edited successfully"
 msgstr "Società modificata correttamente"
 
-#: src/admin/router/class-fitet-monitor-router.php:38
-#: src/admin/router/class-fitet-monitor-router.php:48
-#: src/admin/router/class-fitet-monitor-router.php:68
+#: src/admin/router/class-fitet-monitor-router.php:96
+#: src/admin/router/class-fitet-monitor-router.php:106
+#: src/admin/router/class-fitet-monitor-router.php:126
 msgid "You are not allowed to edit these settings."
 msgstr ""
 

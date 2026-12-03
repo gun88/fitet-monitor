@@ -32,6 +32,64 @@ class Fitet_Monitor_Router {
 
 		$action = isset($_REQUEST['action']) ? $_REQUEST['action'] : null;
 
+		if ($action === 'exportOfflineList' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+			check_admin_referer('fitet_monitor_offline');
+			if (!current_user_can('manage_options')) {
+				wp_die('Permessi insufficienti.');
+			}
+			global $wpdb;
+			$clubs = $wpdb->get_col("SELECT code FROM {$wpdb->prefix}fitet_monitor_clubs");
+			$players = $wpdb->get_col("SELECT DISTINCT id FROM {$wpdb->prefix}fitet_monitor_players WHERE id > 0");
+			header('Content-Type: text/plain; charset=UTF-8');
+			header('Content-Disposition: attachment; filename="fitet-offline-list.txt"');
+			foreach ($clubs as $code) {
+				echo 'CLUB ' . (int) $code . "\n";
+			}
+			foreach ($players as $id) {
+				echo 'PLAYER ' . (int) $id . "\n";
+			}
+			exit();
+		}
+
+		if ($action === 'importOffline' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+			check_admin_referer('fitet_monitor_offline');
+			if (!current_user_can('manage_options')) {
+				wp_die('Permessi insufficienti.');
+			}
+			$code = absint($_POST['offlineClub'] ?? 0);
+			$mode = sanitize_key(wp_unslash($_POST['offlineMode'] ?? 'all'));
+			global $wpdb;
+			$stored = $wpdb->get_var($wpdb->prepare("SELECT code FROM {$wpdb->prefix}fitet_monitor_clubs WHERE code = %d", $code));
+			if (!$stored || !in_array($mode, ['club', 'players', 'championships', 'all'], true)) {
+				wp_die('Società o modalità non valida.');
+			}
+			$file = $_FILES['offlineArchive'] ?? null;
+			if (!$file || $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name']) || $file['size'] > 30000000) {
+				wp_die('Caricamento ZIP non riuscito o pacchetto troppo grande (massimo 30 MB).');
+			}
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			if (!WP_Filesystem()) {
+				wp_die('Filesystem WordPress non disponibile.');
+			}
+			$directory = trailingslashit(get_temp_dir()) . 'fitet-offline-' . wp_generate_password(16, false);
+			wp_mkdir_p($directory);
+			$unpacked = unzip_file($file['tmp_name'], $directory);
+			if (is_wp_error($unpacked) || !is_file($directory . '/fitet-offline-v1')) {
+				wp_die('Pacchetto FITeT non valido.');
+			}
+			Fitet_Portal_Rest_Http_Service::use_offline_archive($directory);
+			$this->manager->update($code, $mode);
+			Fitet_Portal_Rest_Http_Service::use_offline_archive(null);
+			foreach (glob($directory . '/*') as $entry) {
+				if (is_file($entry)) unlink($entry);
+			}
+			rmdir($directory);
+			$status = $this->manager->get_status($code);
+			set_transient('fitet_monitor_offline_result_' . get_current_user_id(), $status, 60);
+			wp_safe_redirect(add_query_arg(['message' => 'offline_result'], menu_page_url('fitet-monitor', false)));
+			exit();
+		}
+
 		if ($action === 'saveMatchDisplay' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 			check_admin_referer('fitet_monitor_match_display');
 			if (!current_user_can('edit_pages')) {

@@ -23,6 +23,10 @@ class Fitet_Monitor_Summary_Page extends Fitet_Monitor_Page {
 			'proxyUrl' => esc_attr(get_option('fitet_monitor_proxy_url', '')),
 			'proxyAction' => esc_url(menu_page_url('fitet-monitor', false)),
 			'proxyNonce' => wp_nonce_field('fitet_monitor_save_proxy', '_wpnonce', true, false),
+			'offlineNonce' => wp_nonce_field('fitet_monitor_offline', '_wpnonce', true, false),
+			'offlineClubs' => implode('', array_map(function ($club) {
+				return '<option value="' . esc_attr($club['clubCode']) . '">' . esc_html($club['clubCode'] . ' - ' . $club['clubName']) . '</option>';
+			}, $this->clubs)),
 			'matchDisplayNonce' => wp_nonce_field('fitet_monitor_match_display', '_wpnonce', true, false),
 			'matchIframeChecked' => get_option('fitet_monitor_match_display', 'native') === 'iframe' ? 'checked' : '',
 			'addButton' => __('Add Club', 'fitet-monitor'),
@@ -32,6 +36,14 @@ class Fitet_Monitor_Summary_Page extends Fitet_Monitor_Page {
 
 	public function prepare_messages() {
 		$messagePool = '';
+		if (isset($_GET['message']) && $_GET['message'] === 'offline_result') {
+			$key = 'fitet_monitor_offline_result_' . get_current_user_id();
+			$status = get_transient($key);
+			delete_transient($key);
+			$logs = is_array($status) ? ($status['logs'] ?? []) : [];
+			$last = $logs ? end($logs) : [];
+			$messagePool = '<div class="notice notice-info"><p>Aggiornamento offline: ' . esc_html(is_array($status) ? ($status['status'] ?? 'terminato') : 'terminato') . '. ' . esc_html($last['message'] ?? '') . '</p></div>';
+		}
 		if (isset($_GET['message']) && 'proxy_saved' === $_GET['message']) {
 			$messagePool = '<div class="updated notice is-dismissible"><p>Proxy salvato.</p></div>';
 		}

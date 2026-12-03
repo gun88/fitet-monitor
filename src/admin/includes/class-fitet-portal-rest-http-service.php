@@ -4,18 +4,52 @@ define('FITET_MONITOR_WP_CALLS_AVAILABLE', function_exists('wp_remote_get') && f
 
 class Fitet_Portal_Rest_Http_Service {
 
+    private static $offline_archive = null;
+
+    public static function use_offline_archive($path) {
+        self::$offline_archive = $path;
+    }
+
+    public static function archive_key($method, $url, $body = '') {
+        return hash('sha256', $method . "\n" . $url . "\n" . $body) . '.bin';
+    }
+
+    private function offline_response($method, $url, $body = '') {
+        if (!self::$offline_archive) {
+            return null;
+        }
+        $path = self::$offline_archive . '/' . self::archive_key($method, $url, $body);
+        if (!is_file($path) && $method === 'GET') {
+            $path = self::$offline_archive . '/' . self::archive_key($method, preg_replace('/\s+/', '', $url), $body);
+        }
+        if (!is_file($path)) {
+            throw new Exception('Nel pacchetto manca ' . $method . ' ' . $url);
+        }
+        $result = file_get_contents($path);
+        if ($result === false) {
+            throw new Exception('Impossibile leggere ' . $method . ' ' . $url);
+        }
+        return $result;
+    }
+
 
     private $retry = 12; // max retry
     private $sleep_interval_list = [0, 0, 50, 100, 250, 500, 1000, 2000]; /// retry after x sec.
     private $wp_remote_params = ['timeout' => 10];
 
     public function get($url, $headers = [], $max_retries = null, $timeout = null) {
+        if (self::$offline_archive) {
+            return $this->fix_charset_in_body($this->offline_response('GET', $url));
+        }
         $url = $this->proxy_url($url);
         $body = FITET_MONITOR_WP_CALLS_AVAILABLE ? $this->wp_get($url, $headers, $max_retries, $timeout) : $this->native_get($url, $headers, $max_retries, $timeout);
         return $this->fix_charset_in_body($body);
     }
 
     public function post($url, $body) {
+        if (self::$offline_archive) {
+            return $this->fix_charset_in_body($this->offline_response('POST', $url, $body));
+        }
         $url = $this->proxy_url($url);
         $body = FITET_MONITOR_WP_CALLS_AVAILABLE ? $this->wp_post($url, $body) : $this->native_post($url, $body);
         return $this->fix_charset_in_body($body);

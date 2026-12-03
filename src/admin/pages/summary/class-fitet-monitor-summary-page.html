@@ -25,5 +25,25 @@
 			<button type="submit" name="action" value="saveMatchDisplay" class="button button-primary">Salva modalità incontri</button>
 		</form>
 	</details>
+	<details style="margin: 16px 0; padding: 12px; border: 1px solid #c3c4c7; background: #fff;">
+		<summary style="cursor: pointer; font-weight: 600;">Aggiornamento FITeT offline</summary>
+		<form method="post" action="{{proxyAction}}" style="margin-top: 12px;">
+			{{offlineNonce}}
+			<button type="submit" name="action" value="exportOfflineList" class="button">Scarica elenco per Java</button>
+		</form>
+		<form method="post" action="{{proxyAction}}" enctype="multipart/form-data" style="margin-top: 12px;">
+			{{offlineNonce}}
+			<label for="fm-offline-zip">Pacchetto ZIP creato dal programma Java</label>
+			<input type="file" id="fm-offline-zip" name="offlineArchive" accept=".zip" required>
+			<select name="offlineClub" aria-label="Società">{{offlineClubs}}</select>
+			<select name="offlineMode" aria-label="Dati da aggiornare">
+				<option value="all">Tutti i dati</option>
+				<option value="club">Società</option>
+				<option value="players">Giocatori</option>
+				<option value="championships">Campionati</option>
+			</select>
+			<button type="submit" name="action" value="importOffline" class="button button-primary">Carica e aggiorna</button>
+		</form>
+	</details>
 	{{table}}
 </div>
