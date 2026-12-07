@@ -51,7 +51,7 @@ class Fitet_Monitor_Summary_Page extends Fitet_Monitor_Page {
 			$messagePool = '<div class="updated notice is-dismissible"><p>Modalità incontri salvata.</p></div>';
 		}
 		if (isset($_GET['message']) && 'invalid_proxy' === $_GET['message']) {
-			$messagePool = '<div class="error notice is-dismissible"><p>Inserisci un URL HTTP o HTTPS senza percorso, ad esempio http://93.49.76.69:18080/.</p></div>';
+			$messagePool = '<div class="error notice is-dismissible"><p>Inserisci un URL HTTP o HTTPS senza percorso, ad esempio http://127.0.0.1:8080/.</p></div>';
 		}
 		if (isset($_GET['message']) && 'proxy_test' === $_GET['message']) {
 			$key = 'fitet_monitor_proxy_test_' . get_current_user_id();
